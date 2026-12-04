@@ -10,6 +10,7 @@ const AirtableWebhookController = require('../controllers/airtableWebhookControl
 const CertificationController = require('../controllers/certificationController');
 const CertificationCardMergeController = require('../controllers/certificationCardMergeController');
 const PaymentStatusController = require('../controllers/paymentStatusController');
+const DonationController = require('../controllers/donationController');
 
 // Import route modules
 const adminRoutes = require('./adminRoutes');
@@ -43,6 +44,9 @@ router.post('/waitlist', WaitlistController.addToWaitlist);
 // Payment routes
 router.post('/cancel-payment', PaymentController.cancelPayment);
 router.post('/api/mail', PaymentController.sendPaymentReminder);
+router.post('/api/donation-checkout', DonationController.createCheckoutSession);
+router.post('/api/donation-checkout-v2',DonationController.createNewDonationCheckoutSession);
+
 
 // Airtable webhook routes
 router.post("/api/endpoint", AirtableWebhookController.handleUpdateWebhook);
