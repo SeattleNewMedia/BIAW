@@ -3,6 +3,8 @@ const { stripe } = require('../config/stripe');
 
 const DONATION_PRICE_ID = 'price_1Q7hgGIONk3QNZzYdIIYclBN';
 const NEW_DONATION_PRICE_ID = 'price_1PkrDyIONk3QNZzYc9wwiHvH';
+const PAYMENT_PRICE_ID = 'price_1Q82PmIONk3QNZzYfgDoff8O';
+
 
 class DonationController {
 
@@ -135,6 +137,91 @@ class DonationController {
     return res.status(500).json({
       success: false,
       message: 'Unable to start the new donation checkout. Please try again.',
+    });
+  }
+}
+
+static async createPaymentCheckoutSession(req, res) {
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      submit_type: 'pay',
+
+      line_items: [
+        {
+          price: PAYMENT_PRICE_ID,
+          quantity: 1,
+        },
+      ],
+
+      // Enable local currency pricing
+      adaptive_pricing: {
+        enabled: true,
+      },
+
+      // Customer name - Required
+      name_collection: {
+        individual: {
+          enabled: true,
+          optional: false,
+        },
+      },
+
+      // Zip Code - Required
+      custom_fields: [
+        {
+          key: 'zip_code',
+          label: {
+            type: 'custom',
+            custom: 'Zip Code',
+          },
+          type: 'text',
+          optional: false,
+          text: {
+            maximum_length: 20,
+          },
+        },
+      ],
+
+      // Phone - Optional
+      phone_number_collection: {
+        enabled: true,
+      },
+
+      // Allow Stripe to collect billing details
+      // when required, without forcing full address
+      billing_address_collection: 'auto',
+
+      // Create Stripe Customer
+      customer_creation: 'always',
+
+      success_url: 'https://biaw.com/thank-you',
+      cancel_url: 'https://biaw.com/payment-declined',
+
+      payment_intent_data: {
+        description: 'BIAW Campaign School Workshop',
+        metadata: {
+          payment_type: 'payment',
+        },
+      },
+
+      metadata: {
+        payment_type: 'payment',
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      checkoutUrl: session.url,
+      sessionId: session.id,
+    });
+
+  } catch (error) {
+    console.error('Error creating payment Checkout Session:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to start payment checkout. Please try again.',
     });
   }
 }

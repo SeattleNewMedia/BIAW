@@ -46,6 +46,7 @@ router.post('/cancel-payment', PaymentController.cancelPayment);
 router.post('/api/mail', PaymentController.sendPaymentReminder);
 router.post('/api/donation-checkout', DonationController.createCheckoutSession);
 router.post('/api/donation-checkout-v2',DonationController.createNewDonationCheckoutSession);
+router.post('/payment-checkouts',DonationController.createPaymentCheckoutSession);
 
 
 // Airtable webhook routes
